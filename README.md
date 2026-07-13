@@ -69,3 +69,7 @@ sudo journalctl -u gpu-batch-reboot@batch1.service --since "-1 day"
 - `POLL_TIMEOUT` (15 min) and `POLL_INTERVAL` (30s) in
   `gpu-batch-reboot.sh` are adjustable if POST + init of the B200s takes
   longer or shorter on your hardware.
+
+## Author
+
+SergioZ3R0 - https://github.com/SergioZ3R0
