@@ -39,13 +39,19 @@ sudo systemctl daemon-reload
 
 ### 2. Configure
 
-Edit the credential and alert files with your actual values:
+Edit all config files with your actual values:
 
 ```bash
-sudo vi /etc/gpu-batch/ipmi-batch1.cred   # set IPMI_USER and IPMI_PASSWORD
+sudo vi /etc/gpu-batch/batch1.conf       # set NODES and RESNAME for batch 1
+sudo vi /etc/gpu-batch/batch2.conf       # set NODES and RESNAME for batch 2
+sudo vi /etc/gpu-batch/ipmi-batch1.cred  # set IPMI_USER and IPMI_PASSWORD
 sudo vi /etc/gpu-batch/ipmi-batch2.cred
-sudo vi /etc/gpu-batch/alert.conf         # set WEBHOOK_URL and/or ALERT_MAIL
+sudo vi /etc/gpu-batch/alert.conf        # set WEBHOOK_URL and/or ALERT_MAIL
 ```
+
+The `NODES` field uses Slurm node range syntax (e.g. `b200n00[1-8]` or
+`gpu[001-032]`). The `RESNAME` is the reservation name shown in
+`sinfo`/`scontrol`.
 
 ### 3. Enable
 
