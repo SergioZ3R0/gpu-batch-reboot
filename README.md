@@ -62,6 +62,20 @@ sudo systemctl enable --now gpu-batch-reboot@batch1.timer
 sudo systemctl enable --now gpu-batch-reboot@batch2.timer
 ```
 
+## Schedule
+
+Batches alternate so both are never down at the same time. Each batch
+reboots every 2 months with a ~17 day gap between drain and reboot (well
+within the max QOS of 14 days).
+
+| | Drain | Reboot |
+|---|---|---|
+| **Batch 1** (odd nodes) | Day 15 of odd months, 08:00 | Day 1 of even months, 08:00 |
+| **Batch 2** (even nodes) | Day 15 of even months, 08:00 | Day 1 of odd months, 08:00 |
+
+The maintenance reservation is created with unlimited duration and
+automatically deleted after the reboot cycle completes.
+
 ## Verification
 
 ```bash
