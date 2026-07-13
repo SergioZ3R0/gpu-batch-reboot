@@ -1,0 +1,11 @@
+[Unit]
+Description=Fatbatch %i - create maintenance reservation (drain) for scheduled B200 reboot
+OnFailure=fatbatch-alert@%i.service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/fatbatch-drain.sh %i
+TimeoutStartSec=60

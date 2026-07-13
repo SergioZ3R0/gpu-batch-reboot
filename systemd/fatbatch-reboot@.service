@@ -1,0 +1,12 @@
+[Unit]
+Description=Fatbatch %i - IPMI power cycle + health check + resume (scheduled B200 reboot)
+OnFailure=fatbatch-alert@%i.service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/fatbatch-reboot.sh %i
+# Must comfortably cover the script's POLL_TIMEOUT (15 min) + margin
+TimeoutStartSec=1200

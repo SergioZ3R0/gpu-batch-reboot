@@ -1,0 +1,10 @@
+[Unit]
+Description=Fatbatch drain timer batch2 (even nodes) - day 15 of even months at 08:00
+
+[Timer]
+OnCalendar=*-02,04,06,08,10,12-15 08:00:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

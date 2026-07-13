@@ -1,0 +1,7 @@
+[Unit]
+Description=Fatbatch %i - failure alert on systemd unit
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/fatbatch-alert.sh %i "A fatbatch systemd unit has failed. Review: journalctl -u 'fatbatch-*@%i.service' -n 100"

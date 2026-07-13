@@ -1,0 +1,6 @@
+# Copy to /etc/fatbatch/alert.conf (permissions 600, root:root)
+# Both variables are optional; if neither is defined, alerts are only
+# logged to journald via logger.
+
+#WEBHOOK_URL="https://hooks.slack.com/services/XXXXX/YYYYY/ZZZZZ"
+#ALERT_MAIL="[email protected]"
