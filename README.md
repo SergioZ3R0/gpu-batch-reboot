@@ -3,6 +3,13 @@
 Systemd timers + scripts to schedule periodic reboots of GPU compute nodes,
 with error handling, active health polling, and alerting.
 
+## Prerequisites
+
+- **ipmi-clush**: used for IPMI power cycle commands. Install it from
+  https://github.com/SergioZ3R0/ipmi-clush
+- **Slurm** (`scontrol`): for node drain/resume and reservations.
+- **ssh** + **nvidia-smi**: for active health polling after reboot.
+
 ## Installation
 
 ```bash
