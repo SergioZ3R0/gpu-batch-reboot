@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fatbatch-reboot.sh <batch1|batch2>
+# gpu-batch-reboot.sh <batch1|batch2>
 #
 # Full scheduled reboot cycle (workaround for NVIDIA B200 bug, 66d uptime):
 #   1. explicit drain of the node
@@ -14,16 +14,16 @@
 
 set -euo pipefail
 
-BATCH="${1:?Usage: fatbatch-reboot.sh <batch1|batch2>}"
-CONF="/etc/fatbatch/${BATCH}.conf"
-IPMI_CRED="/etc/fatbatch/ipmi-${BATCH}.cred"
+BATCH="${1:?Usage: gpu-batch-reboot.sh <batch1|batch2>}"
+CONF="/etc/gpu-batch/${BATCH}.conf"
+IPMI_CRED="/etc/gpu-batch/ipmi-${BATCH}.cred"
 
 POLL_INTERVAL=30      # seconds between checks
 POLL_TIMEOUT=900      # 15 min max waiting for a node to come back healthy
 SSH_OPTS=(-o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new -o BatchMode=yes)
 
-log()   { echo "$(date '+%F %T') fatbatch-reboot[$BATCH]: $*"; }
-alert() { /usr/local/sbin/fatbatch-alert.sh "$BATCH" "$*" || true; }
+log()   { echo "$(date '+%F %T') gpu-batch-reboot[$BATCH]: $*"; }
+alert() { /usr/local/sbin/gpu-batch-alert.sh "$BATCH" "$*" || true; }
 fail() {
     log "ERROR: $*"
     alert "REBOOT FAILURE in $BATCH ($NODES): $*. The node(s) may be left in DRAIN, manual review required."

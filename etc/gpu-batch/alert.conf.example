@@ -1,4 +1,4 @@
-# Copy to /etc/fatbatch/alert.conf (permissions 600, root:root)
+# Copy to /etc/gpu-batch/alert.conf (permissions 600, root:root)
 # Both variables are optional; if neither is defined, alerts are only
 # logged to journald via logger.
 

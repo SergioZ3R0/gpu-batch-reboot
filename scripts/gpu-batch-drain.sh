@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# fatbatch-drain.sh <batch1|batch2>
+# gpu-batch-drain.sh <batch1|batch2>
 #
 # Creates the maintenance reservation (Flags=MAINT,IGNORE_JOBS) that blocks
 # new jobs on the specified batch without touching jobs already running
 # (the max QOS of 14 days guarantees they will have finished well before
 # the actual reboot, which occurs ~15-17 days later at minimum).
 #
-# Invoked from fatbatch-drain@<batch>.service via systemd timer.
+# Invoked from gpu-batch-drain@<batch>.service via systemd timer.
 
 set -euo pipefail
 
-BATCH="${1:?Usage: fatbatch-drain.sh <batch1|batch2>}"
-CONF="/etc/fatbatch/${BATCH}.conf"
+BATCH="${1:?Usage: gpu-batch-drain.sh <batch1|batch2>}"
+CONF="/etc/gpu-batch/${BATCH}.conf"
 
-log() { echo "$(date '+%F %T') fatbatch-drain[$BATCH]: $*"; }
+log() { echo "$(date '+%F %T') gpu-batch-drain[$BATCH]: $*"; }
 
 [ -f "$CONF" ] || { log "ERROR: $CONF does not exist"; exit 1; }
 # shellcheck disable=SC1090
@@ -34,7 +34,7 @@ if scontrol create reservation ReservationName="$RESNAME" user=root \
     log "Reservation $RESNAME created successfully for $NODES"
 else
     log "ERROR: failed to create reservation $RESNAME for $NODES"
-    /usr/local/sbin/fatbatch-alert.sh "$BATCH" \
+    /usr/local/sbin/gpu-batch-alert.sh "$BATCH" \
         "Failed to create drain reservation $RESNAME for $NODES. The scheduled reboot on day 1 may not have the expected job blocking."
     exit 1
 fi

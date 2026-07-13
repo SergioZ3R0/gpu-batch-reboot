@@ -1,4 +1,4 @@
-# Fatbatch reboot workaround (NVIDIA B200, 66-day uptime bug)
+# Gpu-batch reboot workaround (NVIDIA B200, 66-day uptime bug)
 
 Replacement of crontab entries with systemd timers + scripts with error
 handling, real node health polling, and alerts.
@@ -18,7 +18,7 @@ handling, real node health polling, and alerts.
 - **`Flags=MAINT,IGNORE_JOBS`** in the reservation instead of just
   `IGNORE_JOBS`, so it clearly shows as maintenance in
   `sinfo`/`scontrol show reservation`.
-- **Centralized logging** in journald (`journalctl -u fatbatch-*`) and
+- **Centralized logging** in journald (`journalctl -u gpu-batch-*`) and
   `Persistent=true` on the timers, so if the control node was down at the
   exact moment, the timer fires as soon as it comes back instead of
   missing the cycle.
@@ -31,58 +31,58 @@ more than sufficient.
 
 ```bash
 # 1. Scripts
-sudo install -m 755 -o root -g root scripts/fatbatch-drain.sh   /usr/local/sbin/
-sudo install -m 755 -o root -g root scripts/fatbatch-reboot.sh  /usr/local/sbin/
-sudo install -m 755 -o root -g root scripts/fatbatch-alert.sh   /usr/local/sbin/
+sudo install -m 755 -o root -g root scripts/gpu-batch-drain.sh   /usr/local/sbin/
+sudo install -m 755 -o root -g root scripts/gpu-batch-reboot.sh  /usr/local/sbin/
+sudo install -m 755 -o root -g root scripts/gpu-batch-alert.sh   /usr/local/sbin/
 
 # 2. Configuration
-sudo mkdir -p /etc/fatbatch
-sudo install -m 644 -o root -g root etc/fatbatch/batch1.conf /etc/fatbatch/
-sudo install -m 644 -o root -g root etc/fatbatch/batch2.conf /etc/fatbatch/
+sudo mkdir -p /etc/gpu-batch
+sudo install -m 644 -o root -g root etc/gpu-batch/batch1.conf /etc/gpu-batch/
+sudo install -m 644 -o root -g root etc/gpu-batch/batch2.conf /etc/gpu-batch/
 
 # Alerts (optional but recommended)
-sudo install -m 600 -o root -g root etc/fatbatch/alert.conf.example /etc/fatbatch/alert.conf
-sudo vi /etc/fatbatch/alert.conf   # fill in WEBHOOK_URL and/or ALERT_MAIL
+sudo install -m 600 -o root -g root etc/gpu-batch/alert.conf.example /etc/gpu-batch/alert.conf
+sudo vi /etc/gpu-batch/alert.conf   # fill in WEBHOOK_URL and/or ALERT_MAIL
 
 # IPMI credentials (REQUIRED before enabling reboot timers)
-sudo install -m 600 -o root -g root etc/fatbatch/ipmi-batch1.cred.example /etc/fatbatch/ipmi-batch1.cred
-sudo cp /etc/fatbatch/ipmi-batch1.cred /etc/fatbatch/ipmi-batch2.cred
-sudo vi /etc/fatbatch/ipmi-batch1.cred   # real credentials, adjust to your ipmi-clush format
-sudo vi /etc/fatbatch/ipmi-batch2.cred
+sudo install -m 600 -o root -g root etc/gpu-batch/ipmi-batch1.cred.example /etc/gpu-batch/ipmi-batch1.cred
+sudo cp /etc/gpu-batch/ipmi-batch1.cred /etc/gpu-batch/ipmi-batch2.cred
+sudo vi /etc/gpu-batch/ipmi-batch1.cred   # real credentials, adjust to your ipmi-clush format
+sudo vi /etc/gpu-batch/ipmi-batch2.cred
 
 # 3. Systemd units
 sudo install -m 644 -o root -g root systemd/*.service systemd/*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 
 # 4. Enable timers (drain + reboot, both batches)
-sudo systemctl enable --now fatbatch-drain@batch1.timer
-sudo systemctl enable --now fatbatch-drain@batch2.timer
-sudo systemctl enable --now fatbatch-reboot@batch1.timer
-sudo systemctl enable --now fatbatch-reboot@batch2.timer
+sudo systemctl enable --now gpu-batch-drain@batch1.timer
+sudo systemctl enable --now gpu-batch-drain@batch2.timer
+sudo systemctl enable --now gpu-batch-reboot@batch1.timer
+sudo systemctl enable --now gpu-batch-reboot@batch2.timer
 ```
 
 ## Verification
 
 ```bash
 # View next execution of each timer
-systemctl list-timers 'fatbatch-*'
+systemctl list-timers 'gpu-batch-*'
 
 # Test a service manually (recommended before trusting the timer)
-sudo systemctl start fatbatch-drain@batch1.service
-sudo journalctl -u fatbatch-drain@batch1.service -f
+sudo systemctl start gpu-batch-drain@batch1.service
+sudo journalctl -u gpu-batch-drain@batch1.service -f
 
 # Review history of a reboot cycle
-sudo journalctl -u fatbatch-reboot@batch1.service --since "-1 day"
+sudo journalctl -u gpu-batch-reboot@batch1.service --since "-1 day"
 ```
 
 ## Pending adjustments for your environment
 
-- `ssh` in `fatbatch-reboot.sh` assumes root can connect by key to
+- `ssh` in `gpu-batch-reboot.sh` assumes root can connect by key to
   compute nodes without a password; adjust user/key if that is not the
   case.
 - The IPMI credentials file format (`ipmi-batch*.cred`) depends on the
   specific version of `ipmi-clush`/`pdsh` you use; the `.example` file
   is just a starting point.
 - `POLL_TIMEOUT` (15 min) and `POLL_INTERVAL` (30s) in
-  `fatbatch-reboot.sh` are adjustable if POST + init of the B200s takes
+  `gpu-batch-reboot.sh` are adjustable if POST + init of the B200s takes
   longer or shorter on your hardware.

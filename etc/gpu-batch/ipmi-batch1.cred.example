@@ -1,4 +1,4 @@
-# Copy to /etc/fatbatch/ipmi-batch1.cred (and its equivalent ipmi-batch2.cred)
+# Copy to /etc/gpu-batch/ipmi-batch1.cred (and its equivalent ipmi-batch2.cred)
 # REQUIRED permissions: chown root:root + chmod 600
 #
 # The exact format depends on the ipmi-clush/pdsh tool you use

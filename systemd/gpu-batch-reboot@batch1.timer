@@ -1,5 +1,5 @@
 [Unit]
-Description=Fatbatch reboot timer batch1 (odd nodes) - day 1 of even months at 08:00
+Description=Gpu-batch reboot timer batch1 (odd nodes) - day 1 of even months at 08:00
 
 [Timer]
 OnCalendar=*-02,04,06,08,10,12-01 08:00:00
