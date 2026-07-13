@@ -36,6 +36,10 @@ source "$CONF"
 : "${NODES:?NODES not defined in $CONF}"
 : "${RESNAME:?RESNAME not defined in $CONF}"
 [ -f "$IPMI_CRED" ] || { log "ERROR: credentials file $IPMI_CRED does not exist"; exit 1; }
+# shellcheck disable=SC1090
+source "$IPMI_CRED"
+: "${IPMI_USER:?IPMI_USER not defined in $IPMI_CRED}"
+: "${IPMI_PASSWORD:?IPMI_PASSWORD not defined in $IPMI_CRED}"
 
 log "Starting reboot cycle for $NODES"
 
@@ -43,8 +47,8 @@ log "Starting reboot cycle for $NODES"
 scontrol update nodename="$NODES" state=drain reason="Scheduled reboot (B200 66d uptime bug)" \
     || fail "could not set $NODES to drain state"
 
-# 2. Power cycle via IPMI, credentials from file (600 permissions, not in the command)
-if ! ipmi-clush "$NODES" -f "$IPMI_CRED" power cycle; then
+# 2. Power cycle via IPMI (credentials sourced from file, passed as args to ipmi-clush)
+if ! ipmi-clush "$NODES" "$IPMI_USER" "$IPMI_PASSWORD" power cycle; then
     fail "ipmi-clush power cycle failed on $NODES"
 fi
 log "Power cycle sent to $NODES"

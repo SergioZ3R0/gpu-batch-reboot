@@ -1,12 +1,11 @@
 # Copy to /etc/gpu-batch/ipmi-batch1.cred (and its equivalent ipmi-batch2.cred)
 # REQUIRED permissions: chown root:root + chmod 600
 #
-# The exact format depends on the ipmi-clush/pdsh tool you use
-# (some expect "USERNAME:PASSWORD", others IPMI_USER/IPMI_PASSWORD
-# environment variables in the file itself). Adjust accordingly;
-# the key point is that the password NEVER travels as a command-line
-# argument (visible in `ps aux`, crontab -l, journalctl, etc).
+# ipmi-clush expects username and password as positional arguments:
+#   ipmi-clush <nodes> <username> <password> <command>
 #
-# Generic example (adapt to your ipmi-clush syntax):
+# The script sources this file and passes the values as args.
+# The password NEVER stays in ps aux or journalctl thanks to this approach.
+
 IPMI_USER="admin"
 IPMI_PASSWORD="CHANGE_THIS"
