@@ -1,31 +1,7 @@
-# Gpu-batch reboot workaround (NVIDIA B200, 66-day uptime bug)
+# GPU Batch Reboot (NVIDIA B200, 66-day uptime bug)
 
-Replacement of crontab entries with systemd timers + scripts with error
-handling, real node health polling, and alerts.
-
-## What changes compared to the crontab version
-
-- **No chained `&&`**: each step is checked; if `ipmi-clush` fails, the
-  node is intentionally left in `drain` (never resumes "blindly") and an
-  alert is triggered.
-- **No fixed `sleep 300`**: polling (ping + `nvidia-smi`) is performed for
-  up to 15 minutes, confirming the node is actually healthy before
-  reintegrating it.
-- **IPMI password out of the command line**: read from a file with 600
-  permissions, not visible in `ps aux` or systemd/journald logs.
-- **Xid error check** after reboot (does not block the resume, but warns
-  if the node came back with the GPU in a bad state).
-- **`Flags=MAINT,IGNORE_JOBS`** in the reservation instead of just
-  `IGNORE_JOBS`, so it clearly shows as maintenance in
-  `sinfo`/`scontrol show reservation`.
-- **Centralized logging** in journald (`journalctl -u gpu-batch-*`) and
-  `Persistent=true` on the timers, so if the control node was down at the
-  exact moment, the timer fires as soon as it comes back instead of
-  missing the cycle.
-
-The dates (day 15 / day 1, odd/even months) are kept exactly the same as
-in the original version, since the max QOS of 14 days makes that margin
-more than sufficient.
+Systemd timers + scripts to schedule periodic reboots of GPU compute nodes,
+with error handling, active health polling, and alerting.
 
 ## Installation
 
