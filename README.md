@@ -72,4 +72,4 @@ sudo journalctl -u gpu-batch-reboot@batch1.service --since "-1 day"
 
 ## Author
 
-SergioZ3R0 - https://github.com/SergioZ3R0
+**SergioZ3R0** · [@SergioZ3R0](https://github.com/SergioZ3R0)
